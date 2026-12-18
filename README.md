@@ -1,1 +1,25 @@
-# Playgound with Terraform
+# Playground with Terraform
+
+## Initial Steps
+ - [Install Terraform](https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_darwin_arm64.zip)
+ - [Install AWSCLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+ - [Install AWSCLI Package](https://awscli.amazonaws.com/AWSCLIV2.pkg)
+
+
+ - [AWS Console set a budget](https://us-east-1.console.aws.amazon.com/costmanagement/home?region=us-east-1#/budgets/overview)
+ - [AWS IAM Account](https://us-east-1.console.aws.amazon.com/iam?region=us-east-1)
+
+
+
+```shell
+$ aws login --profile personal
+
+## Verify authentication
+$ aws sts get-caller-identity --profile personal
+
+
+## Setup Profile (One Time)
+$ aws configure set region us-east-1 --profile personal
+$ aws configure set output yaml --profile personal
+
+```

@@ -1,6 +1,15 @@
 **/target/*
 !.mvn/wrapper/maven-wrapper.jar
 
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash*.log
+
 ### STS ###
 .apt_generated
 .classpath
