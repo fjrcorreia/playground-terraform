@@ -13,7 +13,7 @@ bucket="playground-terraform-state-$account"
 key=environments/playground/terraform.tfstate
 
 case "${1:-}" in
-  init|check|plan|up|status|down) ;;
+  init|check|plan|up|status|down|verify-up|verify-down) ;;
   *) echo "Use make help for available targets." >&2; exit 2 ;;
 esac
 for cmd in aws terraform jq; do
@@ -39,6 +39,7 @@ fi
 echo "AWS $account | $AWS_REGION | s3://$bucket/$key"
 case "$1" in
   init) exit 0 ;;
+  verify-up|verify-down) source ../../../scripts/verify-network.sh ;;
   status)
     objects=$(aws s3api list-objects-v2 --bucket "$bucket" --prefix "$key" \
       --expected-bucket-owner "$account" --output json)
