@@ -51,7 +51,7 @@ case "$1" in
     exit 0 ;;
   check)
     terraform fmt -check -recursive -diff
-    terraform fmt -check -recursive -diff ../../../modules/aws/networking
+    terraform fmt -check -recursive -diff ../../../modules/aws
     terraform validate ;;
   plan) terraform plan -lock-timeout=60s ;;
   up) terraform apply -lock-timeout=60s ;;

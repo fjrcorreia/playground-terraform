@@ -21,7 +21,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.this.id
   availability_zone_id    = each.key
   cidr_block              = cidrsubnet(var.cidr, 8, each.value)
-  map_public_ip_on_launch = false
+  map_public_ip_on_launch = var.public_worker_ips
 
   tags = {
     Name                     = "${var.name}-public-${each.key}"

@@ -27,7 +27,13 @@ if [[ "$1" == verify-down ]]; then
   [[ -z "$addresses" ]] || fail "Playground state still tracks resources: $addresses"
   [[ "$vpcs" == '[]' && "$gateways" == '[]' ]] ||
     fail "Tagged network resources remain. Recheck after AWS finishes propagating changes."
-  echo "Playground state empty. No tagged VPCs or gateways remain."
+  clusters=$(aws eks list-clusters --output json)
+  jq -e '.clusters | type == "array" and index("playground") == null' <<< "$clusters" >/dev/null ||
+    fail "Check for remaining playground cluster"
+  roles=$(aws iam list-roles --query 'Roles[].RoleName' --output json)
+  jq -e 'type == "array" and all(.[]; . != "playground-eks-cluster" and . != "playground-eks-worker")' \
+    <<< "$roles" >/dev/null || fail "Check for remaining playground IAM roles"
+  echo "State empty. No tagged network, playground cluster or playground roles found."
   exit 0
 fi
 
@@ -41,12 +47,22 @@ jq -e --argjson expected "$network" '
   .Subnets | length == 4 and
   (map(.SubnetId) | sort) == (($expected.public_subnet_ids + $expected.private_subnet_ids) | sort) and
   (map(.AvailabilityZoneId) | unique | length) == 2 and
-  all(.[]; .State == "available" and .MapPublicIpOnLaunch == false)
+  all(.[]; . as $s | .State == "available" and
+    .MapPublicIpOnLaunch == (($expected.public_subnet_ids | index($s.SubnetId)) != null))
 ' <<< "$subnets" >/dev/null || fail "Check subnet IDs, zones, availability and public IP settings"
+
+cluster=$(aws eks describe-cluster --name playground --output json)
+jq -e --arg vpc "$vpc" '.cluster | .status == "ACTIVE" and
+  (.resourcesVpcConfig | .vpcId == $vpc and .endpointPrivateAccess and
+   .endpointPublicAccess and (.publicAccessCidrs | length == 1 and (.[0] | endswith("/32"))))' \
+  <<< "$cluster" >/dev/null || fail "Check cluster status, VPC and endpoint access"
+group=$(aws eks describe-nodegroup --cluster-name playground --nodegroup-name workers --output json)
+jq -e '.nodegroup | .status == "ACTIVE" and .scalingConfig.desiredSize == 1' \
+  <<< "$group" >/dev/null || fail "Check the workers node group"
 
 # A normal plan exits 0 even with drift. Require the no-change exit code.
 if terraform plan -input=false -lock-timeout=60s -detailed-exitcode; then
-  echo "Live network matches the playground configuration."
+  echo "Live network and EKS configuration match the playground configuration."
 else
   rc=$?
   if [[ "$rc" == 2 ]]; then fail "Terraform proposed changes. Review the plan above."; fi

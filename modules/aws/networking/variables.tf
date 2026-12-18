@@ -30,3 +30,9 @@ variable "zone_ids" {
     error_message = "Choose two distinct availability zones."
   }
 }
+
+variable "public_worker_ips" {
+  type        = bool
+  default     = false
+  description = "Assign IPv4 addresses to instances launched in public subnets."
+}
