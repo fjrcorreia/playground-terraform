@@ -29,3 +29,12 @@ aws s3api get-bucket-versioning \
   --bucket playground-terraform-state-424440124781 \
   --expected-bucket-owner 424440124781
 ```
+
+```shell
+
+make help
+make init
+make check
+make plan
+make status
+```

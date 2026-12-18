@@ -48,7 +48,10 @@ case "$1" in
       echo "No playground state object yet."
     fi
     exit 0 ;;
-  check) terraform fmt -check -recursive -diff; terraform validate ;;
+  check)
+    terraform fmt -check -recursive -diff
+    terraform fmt -check -recursive -diff ../../../modules/aws/networking
+    terraform validate ;;
   plan) terraform plan -lock-timeout=60s ;;
   up) terraform apply -lock-timeout=60s ;;
   down) terraform destroy -lock-timeout=60s ;;
