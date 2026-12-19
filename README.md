@@ -1,5 +1,6 @@
 # Playground with Terraform
 
+
 ## Initial Steps
  - [Install Terraform](https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_darwin_arm64.zip)
  - [Install AWSCLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
@@ -22,4 +23,17 @@ $ aws sts get-caller-identity --profile personal
 $ aws configure set region us-east-1 --profile personal
 $ aws configure set output yaml --profile personal
 
+
+# Load AWS Config for K8S
+$ aws eks update-kubeconfig --region us-east-1 --name playground --alias playground --kubeconfig "$KUBECONFIG"
+
+export FLUX_GIT_SECRET_ID=playground/flux/deploy-key
+aws secretsmanager create-secret \
+  --name "$FLUX_GIT_SECRET_ID" \
+  --description "SSH deploy key for FluxCD playground" \
+  --secret-string "file://$HOME/.ssh/cloud/aws-flux_rsa" \
+  --tags \
+    Key=Project,Value=playground-terraform \
+    Key=Environment,Value=bootstrap \
+    Key=Purpose,Value=flux-git-authentication
 ```
