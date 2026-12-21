@@ -37,3 +37,21 @@ aws secretsmanager create-secret \
     Key=Environment,Value=bootstrap \
     Key=Purpose,Value=flux-git-authentication
 ```
+
+
+## Flux
+ - [Releases](https://github.com/fluxcd/flux2/releases)
+ - [Flux :: Guides](https://fluxcd.io/flux/guides/)
+
+```shell
+# Flux Initial Bootstrap on the cluster
+flux bootstrap git \
+  --context=playground \
+  --url=ssh://git@github.com/fjrcorreia/playground-flux.git \
+  --branch=aws-eks-cluster \
+  --private-key-file="$HOME/.ssh/cloud/aws-flux_rsa" \
+  --namespace=flux-system \
+  --interval=1m \
+  --path=cluster
+```
+
