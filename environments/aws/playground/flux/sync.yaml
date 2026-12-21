@@ -1,0 +1,27 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: playground
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: ssh://git@github.com/fjrcorreia/playground-flux.git
+  ref:
+    branch: aws-eks-cluster
+  secretRef:
+    name: playground-ssh
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: playground
+  namespace: flux-system
+spec:
+  interval: 2m
+  path: ./cluster
+  serviceAccountName: playground-sync
+  targetNamespace: playground
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: playground

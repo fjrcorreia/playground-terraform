@@ -1,5 +1,8 @@
 # Single-worker EKS session
 
+ - [GitHub :: Kubernetes](https://github.com/kubernetes/kubernetes)
+
+
 Run from the repository root. Use the same personal IAM identity throughout.
 The cluster creator receives Kubernetes administrator access. The public API
 allows one IPv4 /32. Private endpoint access lets the worker join independently.
